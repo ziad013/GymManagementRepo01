@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using MVC01.Contexts;
+using MVC01.Profiles;
 using MVC01.Repositories.Classes;
 using MVC01.Repositories.Interfaces;
+using MVC01.Services.Classes;
+using MVC01.Services.Intrefaces;
 
 namespace MVC01
 {
@@ -20,7 +23,17 @@ namespace MVC01
             });
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+
+
+            builder.Services.AddAutoMapper(mapper =>
+            {
+                mapper.AddProfile(new MappingProfile());
+            });
+
             var app = builder.Build();
 
           
