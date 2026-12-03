@@ -22,15 +22,7 @@ namespace MVC01.Services.Classes
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
             var plans = await _planRepository.GetAllAsync(ct);
-            //return plans.Select(p => new PlanViewModel()
-            //{
-            //    Id = p.Id,
-            //    Description = p.Description,
-            //    DurationDays = p.DurationDays,
-            //    Name = p.Name,
-            //    IsActive = p.IsActive,
-            //    Price = p.Price
-            //}).OrderBy(p => p.DurationDays);
+           
 
 
             return _mapper.Map<IEnumerable<PlanViewModel>>(plans)
@@ -46,14 +38,6 @@ namespace MVC01.Services.Classes
 
             if (await HasCurrentMembershipAsync(planId,ct))
                 return null;
-
-            //return new UpdatePlanViewModel()
-            //{
-            //    PlanName = plan.Name,
-            //    Description = plan.Description,
-            //    DurationDays = plan.DurationDays,
-            //    Price = plan.Price
-            //};
 
             return _mapper.Map<UpdatePlanViewModel>(plan);
 
@@ -74,12 +58,10 @@ namespace MVC01.Services.Classes
             if (await HasCurrentMembershipAsync(id,ct))
               return false;
 
-            plan.Description = model.Description;
-            plan.Price = model.Price;
-            plan.DurationDays = model.DurationDays;
-            plan.UpdatedAt = DateTime.Now;
+          
+            _mapper.Map(model,plan);
 
-            return await _planRepository.UpdateAsync() > 0;
+            return await _planRepository.UpdateAsync(ct) > 0;
             
         }
 

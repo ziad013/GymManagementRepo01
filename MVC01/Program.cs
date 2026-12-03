@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MVC01.Contexts;
+using MVC01.Extensions;
 using MVC01.Profiles;
 using MVC01.Repositories.Classes;
 using MVC01.Repositories.Interfaces;
@@ -10,7 +11,7 @@ namespace MVC01
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -25,9 +26,10 @@ namespace MVC01
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
-
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
 
             builder.Services.AddAutoMapper(mapper =>
             {
@@ -36,8 +38,8 @@ namespace MVC01
 
             var app = builder.Build();
 
-          
 
+            await app.MigrateAndSeedAsync();
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
