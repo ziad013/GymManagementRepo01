@@ -30,5 +30,6 @@ namespace MVC01.ViewModels.Members
         [StringLength(150, MinimumLength = 2, ErrorMessage = "Street must be between 2 and 150")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Street can only contains letters and spaces")]
         public string Street { get; set; } = default!;
+
     }
 }

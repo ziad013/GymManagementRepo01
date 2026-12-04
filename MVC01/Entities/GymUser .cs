@@ -11,7 +11,7 @@ namespace MVC01.Entities
 
         public string Phone { get; set; } = default!;
 
-        public Address Address { get; set; }
+        public Address Address { get; set; } = new Address();
 
         public DateOnly DateOfBirth { get; set; }
 
