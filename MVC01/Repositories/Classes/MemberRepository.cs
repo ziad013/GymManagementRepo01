@@ -28,6 +28,9 @@ namespace MVC01.Repositories.Classes
                 .FirstOrDefaultAsync(m => m.Id == id, ct);
         }
 
-       
+        public Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default)
+        => Set.AsNoTracking().Where(m=> m.Id == memberId)
+            .Select(m => m.Photo)
+            .FirstOrDefaultAsync();
     }
 }

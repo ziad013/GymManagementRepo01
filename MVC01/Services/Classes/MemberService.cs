@@ -12,14 +12,17 @@ namespace MVC01.Services.Classes
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
         private readonly IMembershipRepository _membershipRepository;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IMemberRepository memberRepository,IMapper mapper,IMembershipRepository membershipRepository)
+        public MemberService(IMemberRepository memberRepository,IMapper mapper,IMembershipRepository membershipRepository,IAttachmentService attachmentService)
         {
             _memberRepository = memberRepository;
             _mapper = mapper;
             _membershipRepository = membershipRepository;
+            _attachmentService = attachmentService;
         }
 
+        private const string PhotosFolder = "MembersPictures";
         public async Task<bool> CreateMemberAsync(MemberCreateViewModel model, CancellationToken ct = default)
         {
             var isOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-16);
@@ -32,10 +35,20 @@ namespace MVC01.Services.Classes
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone, ct))
                 return false;
 
-            var member = _mapper.Map<Member>(model);
+            await using var photoStream = model.PhotoFile.OpenReadStream();
 
-            var result = await _memberRepository.AddAsync(member, ct);
-            return result > 0;
+            var photo = await _attachmentService.UploadAsync(photoStream, model.PhotoFile.FileName, PhotosFolder, ct);
+            if (string.IsNullOrEmpty(photo))
+                return false;
+
+            var member = _mapper.Map<Member>(model);
+            member.Photo = photo;
+
+            var result = await _memberRepository.AddAsync(member, ct) > 0;
+
+            if (!result) 
+                _attachmentService.Delete(photo, PhotosFolder);
+            return result ;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
@@ -86,6 +99,11 @@ namespace MVC01.Services.Classes
                 return false;
 
             var result = await _memberRepository.DeleteAsync(member, ct) > 0;
+
+            if (result && member.Photo is not null)
+            {
+                _attachmentService.Delete(member.Photo, PhotosFolder);
+            }
             return result;
         }
 
@@ -104,5 +122,8 @@ namespace MVC01.Services.Classes
 
             return await _memberRepository.UpdateAsync(ct) > 0;
         }
+
+        public Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        => _memberRepository.GetPhotoAsync(memberId, ct);
     }
 }
