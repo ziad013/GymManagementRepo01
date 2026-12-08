@@ -67,9 +67,9 @@ namespace MVC01.Controllers
 
 
 
-        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct)
+        public async Task<IActionResult> Cancel(int id,CancellationToken ct)
         {
-            var result = await _membershipService.CancelMembershipAsync(memberId, ct);
+            var result = await _membershipService.CancelMembershipAsync(id, ct);
 
             if (result)
                 TempData["SuccessMessage"] = "Membership cancelled";

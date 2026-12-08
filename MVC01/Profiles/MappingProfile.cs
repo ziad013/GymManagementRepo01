@@ -3,6 +3,7 @@ using MVC01.Entities;
 using MVC01.ViewModels.Members;
 using MVC01.ViewModels.Membership;
 using MVC01.ViewModels.Plans;
+using MVC01.ViewModels.Sessions;
 using MVC01.ViewModels.Trainers;
 
 namespace MVC01.Profiles
@@ -15,6 +16,7 @@ namespace MVC01.Profiles
             MapPlan();
             MapMembership();
             MapTrainer();
+            MapSession();
         }
 
         private void MapMember()
@@ -133,6 +135,34 @@ namespace MVC01.Profiles
                 .ForMember(dest => dest.Name, opt => opt.Ignore());
 
         }
-    }
 
+
+
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+                     .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
+                     .ForMember(dest => dest.Status, opt => opt.MapFrom(src => GetSessionStatus(src.StartDate, src.EndDate)));
+
+            CreateMap<Session, SessionDetailsViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => GetSessionStatus(src.StartDate, src.EndDate)));
+
+            CreateMap<Trainer, TrainerDropdownViewModel>();
+            CreateMap<CreateSessionViewModel, Session>();
+
+            CreateMap<Session, UpdateSessionViewModel>().ReverseMap();
+
+            CreateMap<Session, DeleteSessionViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name));
+        }
+
+        private static string GetSessionStatus(DateTime startDate, DateTime endDate)
+        {
+            var now = DateTime.Now;
+            if (now < startDate) return "Upcoming";
+            if (now >= startDate && now < endDate) return "Ongoing";
+            return "Completed";
+        }
     }
+}

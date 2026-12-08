@@ -80,12 +80,12 @@ namespace MVC01.Services.Classes
             return _mapper.Map<IEnumerable<PlanSelectListViewModel>>(plans);
         }
 
-        public async Task<bool> CancelMembershipAsync(int memberId, CancellationToken ct = default)
+        public async Task<bool> CancelMembershipAsync(int id, CancellationToken ct = default)
         {
             var now = DateTime.Now;
 
             var membership = await _membershipRepository.FirstOrDefaultAsync(
-                m => m.MemberId == memberId && m.EndDate > now,
+                m => m.Id == id && m.StartDate > now,
                 tracking: true,
                 ct: ct);
 
