@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVC01.Services.Intrefaces;
 using MVC01.ViewModels.Membership;
 
 namespace MVC01.Controllers
 {
+    [Authorize]
     public class MembershipController : Controller
     {
+
         private readonly IMembershipService _membershipService;
 
         public MembershipController(IMembershipService membershipService)

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVC01.Services.Classes;
 using MVC01.Services.Intrefaces;
@@ -6,6 +7,7 @@ using MVC01.ViewModels.Sessions;
 
 namespace MVC01.Controllers
 {
+    [Authorize]
     public class SessionController : Controller
     {
         private readonly ISessionService _sessionService;

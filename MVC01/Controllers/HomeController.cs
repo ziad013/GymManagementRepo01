@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVC01.Models;
 using MVC01.Services.Intrefaces;
@@ -5,6 +6,7 @@ using System.Diagnostics;
 
 namespace MVC01.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly IAnalyticsService _analyticsService;
